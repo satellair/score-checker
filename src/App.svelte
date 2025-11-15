@@ -2,15 +2,20 @@
 	import { copy } from "svelte-copy";
 	import copyIcon from "./assets/copy.svg";
 	const id = import.meta.env.VITE_ADMIN_ID;
-	
+
 	let pScore: number[] = $state([]);
 	let dxScore: number[] = $state([]);
 	let pScoreDisplay: string = $derived(`{${pScore.filter(Number).toString()}}`);
-	let dxScoreDisplay: string = $derived(`{${dxScore.filter(Number).toString()}}`);
+	let dxScoreDisplay: string = $derived(
+		`{${dxScore.filter(Number).toString()}}`,
+	);
 	let sumPScore: number = $derived.by(() =>
-		pScore
-			.filter(Number)
-			.reduce((acc, curr) => +(acc + curr).toFixed(4), 0),
+		pScore.filter(Number).reduce((acc, curr) => +(acc + curr).toFixed(4), 0),
+	);
+	let sumDxScore: number = $derived.by(() =>
+		dxScore.length
+			? dxScore.filter(Number).reduce((acc, curr) => acc + curr)
+			: 0,
 	);
 	let linkInput = $state("");
 	let loading = $state(false);
@@ -22,14 +27,13 @@
 			.split(",")
 			.map(Number)
 			.filter(Number)
-			.reduce((acc, curr) => +(acc + curr).toFixed(4), 0)
-
+			.reduce((acc, curr) => +(acc + curr).toFixed(4), 0),
 	);
 	function clearField() {
 		pScore = [];
 		dxScore = [];
 	}
-	
+
 	async function handleSubmit(e: Event) {
 		e.preventDefault();
 		loading = true;
@@ -100,7 +104,17 @@
 				</button>
 			</span>
 		</p>
-		<p>id: 
+		<p>
+			sum dx is
+			<span class="codeblock">
+				{sumDxScore}
+				<button use:copy={sumDxScore.toString()} class="copy-button">
+					<img src={copyIcon} alt="copy" class="copy-icon" />
+				</button>
+			</span>
+		</p>
+		<p>
+			id:
 			<span class="codeblock">
 				**************************
 				<button use:copy={id} class="copy-button">
